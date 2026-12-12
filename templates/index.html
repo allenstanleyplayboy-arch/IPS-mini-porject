@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Transit Flow | Safe Boarding &amp; Pedestrian Crossing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <!-- Top Academic Brand Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <div class="brand-crest" aria-hidden="true">🚌</div>
+        <div>
+          <p class="brand-eyebrow">UNIVERSITY MOBILITY &amp; SAFETY INITIATIVE</p>
+          <h1 class="brand-title">Campus Transit Flow</h1>
+          <p class="brand-subtitle">Smart Pedestrian Crossing &amp; Staggered Bus Boarding Hub</p>
+        </div>
+      </div>
+
+      <div class="header-status-group">
+        <div class="live-pill" id="header-safety-pill">
+          <span class="pulse-dot" id="header-pulse-dot"></span>
+          <span id="header-safety-text">Loading...</span>
+        </div>
+        <div class="commuter-mini-score" title="Your Campus Commuter Points">
+          <span>🏅</span>
+          <strong id="header-points">40</strong> pts
+          <span class="streak-chip">🔥 <span id="header-streak">2</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary Tab Navigation -->
+    <nav class="main-nav" aria-label="Primary sections">
+      <div class="container nav-tabs" role="tablist">
+        <button class="nav-tab active" role="tab" aria-selected="true" data-tab="dashboard">
+          <span class="tab-icon">📊</span> Live Dashboard
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="map">
+          <span class="tab-icon">🗺️</span> Safe-Crossing Map
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="waves">
+          <span class="tab-icon">⏱️</span> Wave Scheduler
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="reporter">
+          <span class="tab-icon">📣</span> Quick Reporter
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="impact">
+          <span class="tab-icon">🎓</span> Project &amp; Impact
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <!-- =================================================================== -->
+    <!-- TAB 1: LIVE CAMPUS BOARDING & CROSSING DASHBOARD                    -->
+    <!-- =================================================================== -->
+    <section class="tab-panel active" id="tab-dashboard" role="tabpanel">
+      <!-- Safety Hero Banner -->
+      <div class="safety-banner" id="safety-banner">
+        <div class="safety-banner-left">
+          <span class="safety-tier-badge" id="safety-tier-badge">Moderate</span>
+          <h2 class="safety-status-title" id="assessment-status">MODERATE CROWDING</h2>
+          <p class="safety-friendly-copy" id="friendly-copy">
+            Campus is buzzing! Stick to your color-coded lane and use the marked crosswalk.
+          </p>
+        </div>
+        <div class="safety-banner-actions">
+          <button type="button" class="btn btn-accent" data-jump-tab="waves">
+            Get My Boarding Wave →
+          </button>
+          <button type="button" class="btn btn-outline-light" data-jump-tab="map">
+            View Safe Path
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Status Cards Grid -->
+      <div class="kpi-grid">
+        <article class="kpi-card kpi-navy">
+          <div class="kpi-top">
+            <span class="kpi-label">Boarding Zone Crowd Density</span>
+            <span class="kpi-icon">👥</span>
+          </div>
+          <div class="kpi-value" id="kpi-occupancy">68.0%</div>
+          <div class="progress-track" aria-label="Waiting area occupancy">
+            <div class="progress-fill" id="occupancy-bar" style="width: 68%;"></div>
+          </div>
+          <p class="kpi-meta" id="kpi-students-meta">68 of 100 waiting zone capacity</p>
+        </article>
+
+        <article class="kpi-card kpi-maroon">
+          <div class="kpi-top">
+            <span class="kpi-label">Driveway Traffic Flow</span>
+            <span class="kpi-icon">🚐</span>
+          </div>
+          <div class="kpi-value" id="kpi-flow">Steady (4 veh/min)</div>
+          <p class="kpi-meta" id="kpi-crossing-meta">Pedestrian crossing clear</p>
+        </article>
+
+        <article class="kpi-card kpi-orange">
+          <div class="kpi-top">
+            <span class="kpi-label">Est. Safe Crossing Wait</span>
+            <span class="kpi-icon">🚦</span>
+          </div>
+          <div class="kpi-value" id="kpi-wait">62 sec</div>
+          <p class="kpi-meta" id="kpi-crowd-level">Assessment: MODERATE CROWDING</p>
+        </article>
+      </div>
+
+      <!-- Two-Column Workspace: Observation Assessment Simulator + Alerts/Recommendations -->
+      <div class="dashboard-split">
+        <!-- Integrated `ips mini project 1.py` Observation Console -->
+        <div class="card card-elevated">
+          <div class="card-header-row">
+            <div>
+              <span class="card-eyebrow">BACKEND ASSESSMENT ENGINE</span>
+              <h3 class="card-title">Live Campus Observation Simulator</h3>
+            </div>
+            <span class="chip chip-navy">Real-time Sync</span>
+          </div>
+          <p class="card-desc">
+            Powered by the core Campus Crowd Management ruleset. Adjust waiting counts,
+            driveway vehicle rate, or crossing activity to simulate peak rush conditions.
+          </p>
+
+          <form id="assessment-form" class="obs-form" novalidate>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="input-students">Estimated Students Waiting</label>
+                <input
+                  type="text"
+                  id="input-students"
+                  name="students"
+                  inputmode="numeric"
+                  placeholder="Leave blank if unknown"
+                  value="{{ '' if initial_state.assessment.students is none else initial_state.assessment.students }}"
+                />
+                <small class="field-hint">Non-negative whole number (or blank if unknown)</small>
+              </div>
+
+              <div class="form-group">
+                <label for="input-capacity">Waiting Area Capacity</label>
+                <input
+                  type="text"
+                  id="input-capacity"
+                  name="capacity"
+                  inputmode="numeric"
+                  value="{{ initial_state.assessment.capacity }}"
+                />
+                <small class="field-hint">Must be greater than zero</small>
+              </div>
+
+              <div class="form-group">
+                <label for="input-vehicles">Vehicles Passing / Min</label>
+                <input
+                  type="text"
+                  id="input-vehicles"
+                  name="vehicles"
+                  inputmode="numeric"
+                  value="{{ initial_state.assessment.vehicles }}"
+                />
+                <small class="field-hint">Driveway vehicle throughput per minute</small>
+              </div>
+
+              <div class="form-group form-checkbox-wrap">
+                <label class="checkbox-card" for="input-crossing">
+                  <input
+                    type="checkbox"
+                    id="input-crossing"
+                    name="crossing"
+                    {% if initial_state.assessment.crossing %}checked{% endif %}
+                  />
+                  <span>
+                    <strong>Students crossing vehicle driveway</strong>
+                    <small>Flags active pedestrian–vehicle overlap</small>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div id="form-error-box" class="error-banner hidden" role="alert"></div>
+
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">Assess Situation</button>
+              <button type="button" class="btn btn-accent" id="btn-load-sample">
+                Load Peak Sample
+              </button>
+              <button type="button" class="btn btn-ghost" id="btn-clear-obs">Clear</button>
+              <button type="button" class="btn btn-outline-navy" id="btn-reset-demo">
+                Reset Demo
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Alerts & Safety Recommendations Card -->
+        <div class="card card-elevated">
+          <div class="card-header-row">
+            <div>
+              <span class="card-eyebrow">ACTIONABLE GUIDANCE</span>
+              <h3 class="card-title">Safety Alerts &amp; Recommendations</h3>
+            </div>
+            <span class="chip chip-maroon" id="alert-count-chip">0 Alerts</span>
+          </div>
+
+          <div id="alerts-container" class="alerts-stack">
+            <!-- Populated dynamically -->
+          </div>
+
+          <h4 class="sub-heading">Marshal &amp; Student Protocol</h4>
+          <ul id="recommendations-list" class="rec-list">
+            <!-- Populated dynamically -->
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: INTERACTIVE SAFE-CROSSING & BUS BAY MAP                      -->
+    <!-- =================================================================== -->
+    <section class="tab-panel" id="tab-map" role="tabpanel">
+      <div class="card card-elevated">
+        <div class="map-toolbar">
+          <div>
+            <span class="card-eyebrow">INTERACTIVE SCHEMATIC</span>
+            <h2 class="card-title">Safe-Crossing &amp; Bus Bay Zone Map</h2>
+            <p class="card-desc">
+              Select your bus route below to highlight your color-coded waiting canopy,
+              safest pedestrian crosswalk, and exact boarding bay away from moving traffic.
+            </p>
+          </div>
+          <div class="route-filter-bar" id="map-route-filters" role="group" aria-label="Filter by bus route">
+            <!-- Route filter pills populated by JS -->
+          </div>
+        </div>
+
+        <div class="map-layout">
+          <!-- Interactive SVG Campus Layout -->
+          <div class="map-canvas-wrap">
+            <svg
+              id="campus-map-svg"
+              viewBox="0 0 920 500"
+              class="campus-svg"
+              role="img"
+              aria-label="Schematic map of campus quad, pedestrian crosswalks, waiting zones, and bus bays"
+            >
+              <defs>
+                <pattern id="zebra" width="16" height="10" patternUnits="userSpaceOnUse">
+                  <rect width="16" height="5" fill="#FDBA74" />
+                  <rect y="5" width="16" height="5" fill="#1E293B" />
+                </pattern>
+                <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#F97316" />
+                </marker>
+                <marker id="arrow-car" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#60A5FA" />
+                </marker>
+              </defs>
+
+              <!-- Campus Obsidian Black Grounds -->
+              <rect x="0" y="0" width="920" height="500" rx="18" fill="#090C14" />
+
+              <!-- Safe Pedestrian Academic Quad (Left Side) -->
+              <rect x="24" y="24" width="240" height="452" rx="16" fill="#111624" stroke="#2563EB" stroke-width="2.5" />
+              <rect x="24" y="24" width="240" height="46" rx="14" fill="#2563EB" />
+              <text x="144" y="53" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">
+                ACADEMIC QUAD (SAFE ZONE)
+              </text>
+
+              <!-- Staging Plaza -->
+              <rect x="44" y="92" width="200" height="120" rx="12" fill="#162038" stroke="#3B82F6" stroke-dasharray="5 4" stroke-width="1.5" />
+              <text x="144" y="138" text-anchor="middle" fill="#93C5FD" font-size="14" font-weight="700">
+                Wave 2 &amp; 3 Staging Plaza
+              </text>
+              <text x="144" y="160" text-anchor="middle" fill="#CBD5E1" font-size="11">
+                Wait here until your Wave badge turns active
+              </text>
+              <circle cx="144" cy="188" r="10" fill="#F97316" />
+              <text x="144" y="192" text-anchor="middle" fill="#090C14" font-size="11" font-weight="800">★</text>
+
+              <!-- Library & Walkway -->
+              <rect x="44" y="236" width="200" height="90" rx="12" fill="#231712" stroke="#8B5A2B" stroke-width="1.5" />
+              <text x="144" y="276" text-anchor="middle" fill="#D6A477" font-size="13" font-weight="700">
+                Protected Sidewalk Spine
+              </text>
+              <text x="144" y="296" text-anchor="middle" fill="#94A3B8" font-size="11">
+                Guardrail-separated pedestrian lane
+              </text>
+
+              <rect x="44" y="348" width="200" height="106" rx="12" fill="#26180E" stroke="#F97316" stroke-width="1.5" />
+              <text x="144" y="394" text-anchor="middle" fill="#FDBA74" font-size="13" font-weight="700">
+                Main Library &amp; Gate South
+              </text>
+              <text x="144" y="415" text-anchor="middle" fill="#94A3B8" font-size="11">
+                Direct feed to South Crosswalk
+              </text>
+
+              <!-- Campus Vehicle Driveway (Center Vertical Corridor) -->
+              <rect x="292" y="16" width="128" height="468" rx="10" fill="#181F2E" stroke="#334155" stroke-width="1.5" />
+              <line x1="356" y1="26" x2="356" y2="474" stroke="#F97316" stroke-width="3" stroke-dasharray="14 12" />
+              <text x="356" y="42" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="700">VEHICLE</text>
+              <text x="356" y="56" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="700">DRIVEWAY</text>
+              <!-- Traffic direction arrows -->
+              <line x1="324" y1="220" x2="324" y2="285" stroke="#60A5FA" stroke-width="2.5" marker-end="url(#arrow-car)" />
+              <line x1="388" y1="285" x2="388" y2="220" stroke="#60A5FA" stroke-width="2.5" marker-end="url(#arrow-car)" />
+
+              <!-- Crosswalk North -->
+              <g id="crosswalk-north" class="map-crosswalk">
+                <rect x="284" y="114" width="144" height="44" rx="6" fill="url(#zebra)" stroke="#F97316" stroke-width="2" />
+                <rect x="296" y="122" width="120" height="28" rx="6" fill="rgba(7, 9, 14, 0.9)" />
+                <text x="356" y="140" text-anchor="middle" fill="#FDBA74" font-size="11" font-weight="700">
+                  NORTH CROSSWALK
+                </text>
+              </g>
+
+              <!-- Crosswalk South -->
+              <g id="crosswalk-south" class="map-crosswalk">
+                <rect x="284" y="342" width="144" height="44" rx="6" fill="url(#zebra)" stroke="#F97316" stroke-width="2" />
+                <rect x="296" y="350" width="120" height="28" rx="6" fill="rgba(7, 9, 14, 0.9)" />
+                <text x="356" y="368" text-anchor="middle" fill="#FDBA74" font-size="11" font-weight="700">
+                  SOUTH CROSSWALK
+                </text>
+              </g>
+
+              <!-- Color-Coded Waiting Zones (Safe Islands East of Driveway) -->
+              <g id="zone-a" class="map-zone">
+                <rect x="448" y="34" width="186" height="142" rx="14" fill="#1E1410" stroke="#8B5A2B" stroke-width="3" />
+                <rect x="448" y="34" width="186" height="36" rx="12" fill="#8B5A2B" />
+                <text x="541" y="57" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">
+                  ZONE A · BROWN CANOPY
+                </text>
+                <text x="541" y="98" text-anchor="middle" fill="#D6A477" font-size="12" font-weight="700">
+                  Routes: B-101, B-204
+                </text>
+                <text x="541" y="120" text-anchor="middle" fill="#CBD5E1" font-size="11">
+                  Barrier-protected boarding queue
+                </text>
+                <text x="541" y="142" text-anchor="middle" fill="#94A3B8" font-size="11">
+                  Capacity: 40 students
+                </text>
+              </g>
+
+              <g id="zone-b" class="map-zone">
+                <rect x="448" y="192" width="186" height="148" rx="14" fill="#101A33" stroke="#2563EB" stroke-width="3" />
+                <rect x="448" y="192" width="186" height="36" rx="12" fill="#2563EB" />
+                <text x="541" y="215" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">
+                  ZONE B · BLUE PAVILION
+                </text>
+                <text x="541" y="256" text-anchor="middle" fill="#93C5FD" font-size="12" font-weight="700">
+                  Routes: B-305, B-408
+                </text>
+                <text x="541" y="278" text-anchor="middle" fill="#CBD5E1" font-size="11">
+                  Shaded dual-lane queue rails
+                </text>
+                <text x="541" y="300" text-anchor="middle" fill="#94A3B8" font-size="11">
+                  Capacity: 35 students
+                </text>
+              </g>
+
+              <g id="zone-c" class="map-zone">
+                <rect x="448" y="356" width="186" height="118" rx="14" fill="#24150B" stroke="#F97316" stroke-width="3" />
+                <rect x="448" y="356" width="186" height="36" rx="12" fill="#F97316" />
+                <text x="541" y="379" text-anchor="middle" fill="#090C14" font-size="13" font-weight="800">
+                  ZONE C · ORANGE DECK
+                </text>
+                <text x="541" y="418" text-anchor="middle" fill="#FDBA74" font-size="12" font-weight="700">
+                  Route: B-512
+                </text>
+                <text x="541" y="440" text-anchor="middle" fill="#94A3B8" font-size="11">
+                  Capacity: 25 students
+                </text>
+              </g>
+
+              <!-- Dedicated Bus Bay Pull-Out Slots (Far Right) -->
+              <g id="bay-B-101" class="map-bay" data-route="B-101">
+                <rect x="664" y="34" width="230" height="72" rx="12" fill="#131823" stroke="#8B5A2B" stroke-width="2.5" />
+                <text x="684" y="62" fill="#D6A477" font-size="14" font-weight="800">BAY 1 · B-101</text>
+                <text x="684" y="84" fill="#94A3B8" font-size="12">North Campus Express</text>
+                <circle cx="868" cy="70" r="11" fill="#22C55E" class="bay-status-dot" />
+              </g>
+
+              <g id="bay-B-204" class="map-bay" data-route="B-204">
+                <rect x="664" y="120" width="230" height="72" rx="12" fill="#131823" stroke="#8B5A2B" stroke-width="2.5" />
+                <text x="684" y="148" fill="#D6A477" font-size="14" font-weight="800">BAY 2 · B-204</text>
+                <text x="684" y="170" fill="#94A3B8" font-size="12">Engineering &amp; Hostels</text>
+                <circle cx="868" cy="156" r="11" fill="#334155" class="bay-status-dot" />
+              </g>
+
+              <g id="bay-B-305" class="map-bay" data-route="B-305">
+                <rect x="664" y="206" width="230" height="72" rx="12" fill="#131823" stroke="#2563EB" stroke-width="2.5" />
+                <text x="684" y="234" fill="#60A5FA" font-size="14" font-weight="800">BAY 3 · B-305</text>
+                <text x="684" y="256" fill="#94A3B8" font-size="12">City Metro Shuttle</text>
+                <circle cx="868" cy="242" r="11" fill="#334155" class="bay-status-dot" />
+              </g>
+
+              <g id="bay-B-408" class="map-bay" data-route="B-408">
+                <rect x="664" y="292" width="230" height="72" rx="12" fill="#131823" stroke="#2563EB" stroke-width="2.5" />
+                <text x="684" y="320" fill="#60A5FA" font-size="14" font-weight="800">BAY 4 · B-408</text>
+                <text x="684" y="342" fill="#94A3B8" font-size="12">South Gate Loop</text>
+                <circle cx="868" cy="328" r="11" fill="#334155" class="bay-status-dot" />
+              </g>
+
+              <g id="bay-B-512" class="map-bay" data-route="B-512">
+                <rect x="664" y="378" width="230" height="96" rx="12" fill="#131823" stroke="#F97316" stroke-width="2.5" />
+                <text x="684" y="412" fill="#FB923C" font-size="14" font-weight="800">BAY 5 · B-512</text>
+                <text x="684" y="436" fill="#94A3B8" font-size="12">Library &amp; Sports Complex</text>
+                <circle cx="868" cy="426" r="11" fill="#334155" class="bay-status-dot" />
+              </g>
+
+              <!-- Safe Walking Paths (Animated when route selected) -->
+              <path id="path-b101" class="safe-path" d="M 155 188 L 250 188 L 250 136 L 448 136 L 448 80 L 664 70" fill="none" stroke="#F97316" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow-orange)" />
+              <path id="path-b204" class="safe-path" d="M 155 188 L 250 188 L 250 136 L 448 136 L 664 156" fill="none" stroke="#F97316" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow-orange)" />
+              <path id="path-b305" class="safe-path" d="M 155 188 L 250 188 L 250 364 L 448 364 L 448 250 L 664 242" fill="none" stroke="#F97316" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow-orange)" />
+              <path id="path-b408" class="safe-path" d="M 155 188 L 250 188 L 250 364 L 448 364 L 448 328 L 664 328" fill="none" stroke="#F97316" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow-orange)" />
+              <path id="path-b512" class="safe-path" d="M 144 394 L 250 394 L 250 364 L 448 364 L 448 426 L 664 426" fill="none" stroke="#F97316" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow-orange)" />
+            </svg>
+          </div>
+
+          <!-- Selected Route Details Sidebar -->
+          <aside class="map-details-card" id="map-route-details">
+            <span class="chip chip-orange" id="map-detail-wave">Wave 1</span>
+            <h3 id="map-detail-title">B-101 · North Campus Express</h3>
+            <p class="map-detail-dest" id="map-detail-dest">Destination: North Gate &amp; Science Park</p>
+
+            <ul class="map-checklist">
+              <li>
+                <span class="check-label">Boarding Slot</span>
+                <strong id="map-detail-bay">Bay 1</strong>
+              </li>
+              <li>
+                <span class="check-label">Waiting Zone</span>
+                <strong id="map-detail-zone">Zone A (Maroon Canopy)</strong>
+              </li>
+              <li>
+                <span class="check-label">Designated Crosswalk</span>
+                <strong id="map-detail-crosswalk">North Signal Crosswalk</strong>
+              </li>
+              <li>
+                <span class="check-label">Driveway Warning</span>
+                <strong id="map-detail-alert">Signal-controlled crossing</strong>
+              </li>
+            </ul>
+
+            <div class="map-legend">
+              <div class="legend-item"><span class="swatch swatch-orange"></span> Safest Pedestrian Path</div>
+              <div class="legend-item"><span class="swatch swatch-green"></span> Bus Currently Docked</div>
+              <div class="legend-item"><span class="swatch swatch-slate"></span> Active Vehicle Lane (Do Not Loiter)</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: SMART BOARDING SLOT & WAVE SCHEDULER                         -->
+    <!-- =================================================================== -->
+    <section class="tab-panel" id="tab-waves" role="tabpanel">
+      <div class="waves-grid">
+        <!-- Left: Staggered Wave Overview + Selector -->
+        <div class="card card-elevated">
+          <span class="card-eyebrow">DE-CONGESTION SCHEDULER</span>
+          <h2 class="card-title">Smart Boarding Waves</h2>
+          <p class="card-desc">
+            Instead of 200+ students rushing the driveway together, departures are split
+            into three staggered waves. Pick your bus below to get your personal walk countdown.
+          </p>
+
+          <div class="wave-cards-stack" id="wave-cards-container">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="wave-selector-box">
+            <label for="wave-route-select"><strong>Select Your Bus Route / Departure:</strong></label>
+            <select id="wave-route-select" class="select-control">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+        </div>
+
+        <!-- Right: Digital Boarding Pass & Live Countdown -->
+        <div class="boarding-pass-card">
+          <div class="pass-header">
+            <div>
+              <span class="pass-eyebrow">DIGITAL CAMPUS WAVE PASS</span>
+              <h3 id="pass-route-name">B-101 · North Campus Express</h3>
+            </div>
+            <span class="pass-wave-badge" id="pass-wave-badge">Wave 1</span>
+          </div>
+
+          <div class="countdown-box">
+            <span class="countdown-label">WHEN TO WALK TO CROSSWALK</span>
+            <div class="countdown-clock" id="pass-countdown">00:00</div>
+            <p class="countdown-status" id="pass-walk-instruction">
+              Proceed to North Signal Crosswalk now!
+            </p>
+          </div>
+
+          <div class="pass-meta-grid">
+            <div>
+              <span>Boarding Bay</span>
+              <strong id="pass-bay">{{ default_pass.route.bay }}</strong>
+            </div>
+            <div>
+              <span>Waiting Zone</span>
+              <strong id="pass-zone">{{ default_pass.route.zone_name }}</strong>
+            </div>
+            <div>
+              <span>Crosswalk</span>
+              <strong id="pass-crosswalk">{{ default_pass.route.crosswalk_name }}</strong>
+            </div>
+            <div>
+              <span>Bus Departs</span>
+              <strong id="pass-departure">{{ default_pass.departure_time_label }}</strong>
+            </div>
+          </div>
+
+          <div class="pass-footer">
+            <span class="pass-code" id="pass-code">{{ default_pass.pass_code }}</span>
+            <button type="button" class="btn btn-accent btn-sm" id="btn-refresh-pass">
+              Refresh Slot
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: QUICK ISSUE & CROWD REPORTER (GAMIFIED)                      -->
+    <!-- =================================================================== -->
+    <section class="tab-panel" id="tab-reporter" role="tabpanel">
+      <div class="reporter-grid">
+        <!-- One-Tap Reporting Actions -->
+        <div class="card card-elevated">
+          <span class="card-eyebrow">STUDENT CROWD-PULSE</span>
+          <h2 class="card-title">Quick Issue &amp; Crowd Reporter</h2>
+          <p class="card-desc">
+            Spot congestion or an arriving bus? Tap once to update the live dashboard
+            for fellow students and earn Campus Commuter badges!
+          </p>
+
+          <div class="report-route-row">
+            <label for="report-route-select"><strong>Bus Route for "Bus Arrived" Tag:</strong></label>
+            <select id="report-route-select" class="select-control">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+
+          <div class="quick-buttons-grid">
+            <button type="button" class="tap-report-btn tap-danger" data-report="driveway_blocked">
+              <span class="tap-emoji">🚧</span>
+              <strong>Driveway Blocked</strong>
+              <small>+4 veh/min &amp; crossing alert (+25 pts)</small>
+            </button>
+
+            <button type="button" class="tap-report-btn tap-warning" data-report="waiting_zone_full">
+              <span class="tap-emoji">🧍‍♂️</span>
+              <strong>Waiting Zone Full</strong>
+              <small>Marks canopies at &gt;90% (+25 pts)</small>
+            </button>
+
+            <button type="button" class="tap-report-btn tap-navy" data-report="bus_arrived">
+              <span class="tap-emoji">🚌</span>
+              <strong>Bus Arrived</strong>
+              <small>Clears 18 waiting riders (+20 pts)</small>
+            </button>
+
+            <button type="button" class="tap-report-btn tap-safe" data-report="crosswalk_clear">
+              <span class="tap-emoji">🟢</span>
+              <strong>Crosswalk Clear</strong>
+              <small>Resets crossing conflict (+20 pts)</small>
+            </button>
+          </div>
+
+          <div id="reporter-toast" class="reporter-toast hidden" role="status"></div>
+        </div>
+
+        <!-- Gamification Badges + Live Pulse Feed -->
+        <div class="card card-elevated">
+          <div class="card-header-row">
+            <div>
+              <span class="card-eyebrow">COMMUTER REWARDS</span>
+              <h3 class="card-title">Your Streaks &amp; Badges</h3>
+            </div>
+            <div class="score-pill">
+              <strong id="rep-points">40</strong> pts · 🔥 <span id="rep-streak">2</span> streak
+            </div>
+          </div>
+
+          <div class="badges-grid" id="badges-grid">
+            <!-- Populated by JS -->
+          </div>
+
+          <h4 class="sub-heading">Live Campus Pulse Feed</h4>
+          <ul class="pulse-feed" id="pulse-feed">
+            <!-- Populated by JS -->
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: PROJECT OVERVIEW & SOLUTION IMPACT                           -->
+    <!-- =================================================================== -->
+    <section class="tab-panel" id="tab-impact" role="tabpanel">
+      <div class="impact-hero card card-elevated">
+        <span class="card-eyebrow">UNIVERSITY ENGINEERING PROJECT SUMMARY</span>
+        <h2 class="card-title">Solving Peak-Hour Campus Bus &amp; Pedestrian Congestion</h2>
+        <p class="card-desc">
+          During class dismissal windows, students converge simultaneously on the campus
+          bus driveway—creating dangerous pedestrian–vehicle overlap, overflowing waiting
+          areas, and stalled bus arrivals. <strong>Campus Transit Flow</strong> separates
+          flows in both <em>space</em> (color-coded zones &amp; signalized crosswalks) and
+          <em>time</em> (staggered boarding waves).
+        </p>
+
+        <div class="pillars-grid">
+          <div class="pillar-box pillar-maroon">
+            <h4>1. Spatial Separation</h4>
+            <p>
+              Color-coded waiting canopies (Zones A, B, C) sit behind guardrails away from
+              the driveway, linked to two marked signal crosswalks.
+            </p>
+          </div>
+          <div class="pillar-box pillar-navy">
+            <h4>2. Temporal Staggering</h4>
+            <p>
+              Wave 1, Wave 2, and Wave 3 countdowns hold later riders in the Academic Quad
+              until their bay opens, cutting peak sidewalk density in half.
+            </p>
+          </div>
+          <div class="pillar-box pillar-orange">
+            <h4>3. Real-Time Feedback</h4>
+            <p>
+              Integrates the Python crowd assessment engine with one-tap student reporting
+              to trigger marshal interventions before gridlock forms.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simulated Before vs After Comparison -->
+      <div class="card card-elevated">
+        <div class="card-header-row">
+          <div>
+            <span class="card-eyebrow">SIMULATED CAMPUS TRIAL METRICS</span>
+            <h3 class="card-title">Before vs. After Solution Impact</h3>
+          </div>
+          <span class="chip chip-navy">Peak Hour Simulation (1,200 Riders)</span>
+        </div>
+
+        <div class="comparison-list" id="impact-comparison-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Campus Transit Flow · Built with Python, Flask &amp; Campus Crowd Assessment Engine</p>
+      <p>Black · Blue · Orange · Warm Brown</p>
+    </div>
+  </footer>
+
+  <!-- Pass initial server state safely into client JS -->
+  <script id="initial-state-data" type="application/json">
+    {{ initial_state | tojson }}
+  </script>
+  <script id="initial-pass-data" type="application/json">
+    {{ default_pass | tojson }}
+  </script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

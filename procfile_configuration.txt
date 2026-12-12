@@ -1,0 +1,8 @@
+# Option 1: For a Streamlit app
+web: streamlit run app.py --server.port $PORT --server.address 0.0.0.0
+
+# Option 2: For a Flask app (assuming 'app' object inside app.py)
+# web: gunicorn app:app --bind 0.0.0.0:$PORT
+
+# Optional: Add this second line if your host needs a separate background worker process
+# worker: python worker.py
